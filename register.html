@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create an Account — StrictPeek</title>
+    <link rel="stylesheet" href="index.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --navy: #1b3e8f;
+    --blue: #244f91;
+    --sky: #74bdf5;
+    --ink-muted: #526076;
+    --bg-page: #f2f5f9;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--navy);
+    background: var(--bg-page);
+    font-family: "Inter", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.container {
+    width: min(1160px, calc(100% - 64px));
+    margin: 0 auto;
+}
+
+.site-header {
+    background: #ffffff;
+    border-bottom: 1px solid #dbe3ee;
+}
+
+.nav {
+    height: 64px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+}
+
+.brand {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--navy);
+    text-decoration: none;
+    letter-spacing: -0.4px;
+}
+
+.brand-icon {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--sky);
+    color: #ffffff;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.nav-links {
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.nav-links a {
+    color: #1e2b46;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-links .active {
+    color: var(--blue);
+}
+
+.nav-actions {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.login-button, .register-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-weight: 600;
+    height: 38px;
+    padding: 0 18px;
+    font-size: 14px;
+    border-radius: 4px;
+    transition: opacity 0.2s;
+}
+
+.login-button:hover, .register-button:hover {
+    opacity: 0.9;
+}
+
+.login-button {
+    border: 1px solid #e3e7ed;
+    background: #ffffff;
+    color: var(--navy);
+}
+
+.register-button {
+    color: #ffffff !important;
+    background: var(--blue);
+}
+
+.auth-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 0;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 460px;
+    background: #ffffff;
+    border: 1px solid var(--navy);
+    border-radius: 0;
+    padding: 36px;
+    box-shadow: -8px 8px 0 var(--navy);
+}
+
+.auth-card h1 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    margin-bottom: 6px;
+}
+
+.auth-card > p:first-of-type {
+    color: var(--ink-muted);
+    font-size: 15px;
+    margin-bottom: 24px;
+}
+
+.auth-card fieldset {
+    border: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.auth-card legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+}
+
+.auth-card fieldset p {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.auth-card label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.auth-card input[type="text"],
+.auth-card input[type="email"],
+.auth-card input[type="password"],
+.auth-card select {
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--navy);
+    border-radius: 0;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--navy);
+    background: #ffffff;
+    transition: box-shadow 0.15s ease;
+}
+
+.auth-card input:focus,
+.auth-card select:focus {
+    outline: none;
+    box-shadow: -4px 4px 0 var(--sky);
+}
+
+.auth-card small {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+}
+
+.checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0 24px;
+}
+
+.checkbox-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--blue);
+    cursor: pointer;
+}
+
+.checkbox-row label {
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--ink-muted);
+    cursor: pointer;
+}
+
+.primary-button {
+    width: 100%;
+    height: 48px;
+    padding: 0 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--blue);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 0;
+    border: 1px solid var(--navy);
+    box-shadow: -6px 6px 0 var(--navy);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.primary-button:hover {
+    transform: translate(2px, -2px);
+    box-shadow: -8px 8px 0 var(--navy);
+}
+
+.primary-button:active {
+    transform: translate(-3px, 3px);
+    box-shadow: -3px 3px 0 var(--navy);
+}
+
+.auth-footer {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--ink-muted);
+}
+
+.auth-footer a {
+    color: var(--blue);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 680px) {
+    .container {
+        width: calc(100% - 32px);
+    }
+
+    .nav {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .nav-links {
+        gap: 16px;
+    }
+
+    .nav-links a {
+        font-size: 13px;
+    }
+
+    .nav-links a:nth-child(3),
+    .nav-actions .login-button {
+        display: none;
+    }
+
+    .auth-card {
+        padding: 24px 20px;
+    }
+}
+
+    </style>
+<script>
+    const supabaseUrl = 'https://ovutrszqfwbzpsnmdhko.supabase.co';
+    const supabaseKey = 'sb_publishable_NIuQ4n1EJ3AtseiEMhW4Rg_Y6MFiQ0I';
+    const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+    document.querySelector('form').addEventListener('submit', async (e) => {
+        e.preventDefault(); 
+        
+        const fullName = document.getElementById('full-name').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirm-password').value;
+
+        if (password !== confirmPassword) {
+            alert("Passwords do not match!");
+            return;
+        }
+
+
+        const { data, error } = await supabase
+            .from('FacultyAccount')
+            .insert([
+                { full_name: fullName, email: email, password: password, status: 'pending' }
+            ]);
+
+        if (error) {
+            alert("Error: " + error.message);
+        } else {
+            alert("Registration submitted! Please wait for the admin to approve your account.");
+            window.location.href = "index.html"; // Pinalitan para tumugma sa bagong structure
+        }
+    });
+</script>
+</head>
+<body>
+<header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+        <a href="index.html" class="brand">
+            <span class="brand-icon">SP</span>
+            <span>StrictPeek</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="download.html">Download</a>
+            <a href="register.html" class="active">Register</a>
+        </div>
+
+        <div class="nav-actions">
+            <a class="login-button" href="admin.html">Log In</a>
+            <a class="register-button" href="register.html">Register</a>
+        </div>
+    </nav>
+</header>
+
+<main class="auth-main container">
+    <section id="registration" class="auth-card" aria-labelledby="page-title">
+        <h1 id="page-title">Create your account</h1>
+        <p>Register to get started with StrictPeek.</p>
+
+        <form action="#" method="post">
+            <fieldset>
+                <legend>Account details</legend>
+
+                <p>
+                    <label for="full-name">Full name</label>
+                    <input type="text" id="full-name" name="fullName" autocomplete="name" required>
+                </p>
+
+                <p>
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" name="email" autocomplete="email" required>
+                </p>
+
+                <p>
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
+                    <small>Use at least 8 characters.</small>
+                </p>
+
+                <p>
+                    <label for="confirm-password">Confirm password</label>
+                    <input type="password" id="confirm-password" name="confirmPassword" autocomplete="new-password" minlength="8" required>
+                </p>
+            </fieldset>
+
+            <p class="checkbox-row">
+                <input type="checkbox" id="terms" name="termsAccepted" required>
+                <label for="terms">I agree to the terms and privacy policy.</label>
+            </p>
+
+            <button type="submit" class="primary-button">Create account</button>
+        </form>
+
+        <p class="auth-footer">Already have an account? <a href="admin.html">Log in</a></p>
+    </section>
+</main>
+
+</body>
+</html>

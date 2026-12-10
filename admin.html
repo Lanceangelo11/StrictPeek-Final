@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal — StrictPeek</title>
+    <link rel="stylesheet" href="index.css"> 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --navy: #1b3e8f;
+            --blue: #244f91;
+            --sky: #74bdf5;
+            --ink-muted: #526076;
+            --bg-page: #f2f5f9;
+            --line: #dbe3ee;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--navy);
+            background: var(--bg-page);
+            font-family: "Inter", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container { width: min(1160px, calc(100% - 64px)); margin: 0 auto; }
+
+        /* --- HEADER STYLES (Same as other pages) --- */
+        .site-header { background: #fff; border-bottom: 1px solid var(--line); }
+        .nav { min-height: 64px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+        .brand { justify-self: start; display: inline-flex; align-items: center; gap: 10px; color: var(--navy); text-decoration: none; font-size: 18px; font-weight: 800; letter-spacing: -0.4px; }
+        .brand-icon { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: var(--sky); border-radius: 6px; font-size: 11px; font-weight: 800; }
+        .nav-links { justify-self: center; display: flex; align-items: center; gap: 28px; }
+        .nav-links a { color: #1e2b46; text-decoration: none; font-size: 14px; font-weight: 600; }
+        .nav-links a:hover, .nav-links .active { color: var(--blue); }
+        .nav-actions { justify-self: end; display: flex; align-items: center; gap: 10px; }
+        .login-button { height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: 0 18px; color: var(--navy); background: #fff; border: 1px solid #e3e7ed; text-decoration: none; font-size: 14px; font-weight: 600; border-radius: 4px; transition: opacity 0.2s; }
+        .login-button:hover { opacity: 0.9; }
+        .logout-button { background: #ef4444; color: white; border: none; display: none; cursor: pointer; border-radius: 4px; padding: 8px 16px; font-weight: bold; }
+
+        /* --- ADMIN CONTENT STYLES --- */
+        main { flex: 1; padding: 2rem 1rem; display: flex; flex-direction: column; align-items: center; }
+
+        .admin-card {
+            background: white;
+            padding: 2.5rem;
+            border: 1px solid var(--navy);
+            box-shadow: -8px 8px 0 var(--navy);
+            width: 100%;
+            max-width: 400px;
+            margin-top: 2rem;
+        }
+        
+        .admin-card h1 { color: var(--navy); margin-bottom: 0.5rem; font-size: 28px; font-weight: 800; }
+        .admin-card p { color: var(--ink-muted); margin-bottom: 1.5rem; }
+        .admin-card label { display: block; font-weight: 600; margin-bottom: 0.5rem; color: var(--navy); }
+        .admin-card input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--navy);
+            font-family: inherit;
+        }
+        .admin-card input:focus { outline: none; box-shadow: -4px 4px 0 var(--sky); }
+
+        .primary-button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--blue);
+            color: white;
+            border: 1px solid var(--navy);
+            box-shadow: -6px 6px 0 var(--navy);
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .primary-button:active { transform: translate(-2px, 2px); box-shadow: -2px 2px 0 var(--navy); }
+
+        #dashboard-section { 
+            display: none; 
+            width: 100%;
+            max-width: 900px; 
+            background: white; 
+            padding: 2rem; 
+            border: 1px solid var(--navy);
+            box-shadow: -8px 8px 0 var(--navy);
+            margin-top: 2rem;
+        }
+        
+        .admin-table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+        .admin-table th, .admin-table td { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; }
+        .admin-table th { background: var(--bg-page); color: var(--navy); font-weight: 700; }
+        .btn-accept { background: #10b981; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin-right: 8px; font-weight: bold; }
+        .btn-reject { background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .status-pending { background: #fef3c7; color: #b45309; padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: bold; }
+
+        @media (max-width: 680px) {
+            .container { width: calc(100% - 32px); }
+            .nav { display: flex; justify-content: space-between; }
+            .nav-links { gap: 16px; }
+            .nav-links a:nth-child(3) { display: none; }
+            .admin-card, #dashboard-section { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- BAGONG HEADER (Same design) -->
+<header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+        <a href="index.html" class="brand">
+            <span class="brand-icon">SP</span>
+            <span>StrictPeek</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="download.html">Download</a>
+            <a href="register.html">Register</a>
+        </div>
+
+        <div class="nav-actions">
+            <!-- Nandito yung logout button, itatago muna natin -->
+            <button id="logout-btn" class="logout-button" onclick="logout()">Log Out</button>
+        </div>
+    </nav>
+</header>
+
+<main>
+
+    <section id="login-section" class="admin-card">
+        <h1>Admin Login</h1>
+        <p>Enter your credentials to access the dashboard.</p>
+        
+        <form id="admin-login-form">
+            <label for="admin-email">Email Address</label>
+            <input type="email" id="admin-email" required placeholder="admin@strictpeek.com">
+            
+            <label for="admin-password">Password</label>
+            <input type="password" id="admin-password" required placeholder="••••••••">
+            
+            <button type="submit" class="primary-button">Log In</button>
+        </form>
+    </section>
+
+    <!-- DASHBOARD SECTION (Hidden muna) -->
+    <section id="dashboard-section">
+        <h2 style="color: var(--navy);">Faculty Approvals</h2>
+        <p>Manage registration requests for StrictPeek.</p>
+        
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="pending-list">
+                <tr><td colspan="4" style="text-align:center;">Loading data...</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<script>
+    const supabaseUrl = 'https://ovutrszqfwbzpsnmdhko.supabase.co';
+    const supabaseKey = 'sb_publishable_NIuQ4n1EJ3AtseiEMhW4Rg_Y6MFiQ0I';
+    const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+        e.preventDefault(); 
+        
+        const email = document.getElementById('admin-email').value;
+        const password = document.getElementById('admin-password').value;
+
+        const { data, error } = await supabase
+            .from('AdminAccount')
+            .select('*')
+            .eq('email', email)
+            .eq('password', password)
+            .single();
+
+        if (error || !data) {
+            alert("Invalid Admin Credentials! Check your email and password.");
+        } else {
+            // Naka-login: Itago ang login form, ipakita ang dashboard
+            document.getElementById('login-section').style.display = 'none';
+            document.getElementById('dashboard-section').style.display = 'block';
+            
+            // Palitan yung Log In button sa header ng Log Out
+            const logoutBtn = document.getElementById('logout-btn');
+            logoutBtn.style.display = 'inline-block';
+            
+            loadPendingUsers();
+        }
+    });
+
+    function logout() {
+        window.location.reload(); 
+    }
+
+    async function loadPendingUsers() {
+        const tbody = document.getElementById('pending-list');
+        const { data, error } = await supabase.from('FacultyAccount').select('*').eq('status', 'pending');
+
+        if (error) {
+            tbody.innerHTML = `<tr><td colspan="4" style="color:red;">Error: ${error.message}</td></tr>`;
+            return;
+        }
+
+        if (data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">No pending registrations.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = '';
+        data.forEach(user => {
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${user.full_name}</strong></td>
+                    <td>${user.email}</td>
+                    <td><span class="status-pending">Pending</span></td>
+                    <td>
+                        <button class="btn-accept" onclick="updateStatus('${user.id}', 'accepted')">Accept</button>
+                        <button class="btn-reject" onclick="updateStatus('${user.id}', 'rejected')">Reject</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    async function updateStatus(userId, newStatus) {
+        if(!confirm(`Are you sure you want to mark this account as ${newStatus}?`)) return;
+
+        const { error } = await supabase
+            .from('FacultyAccount')
+            .update({ status: newStatus })
+            .eq('id', userId);
+
+        if (error) {
+            alert("Failed to update: " + error.message);
+        } else {
+            loadPendingUsers(); 
+        }
+    }
+</script>
+</body>
+</html>
